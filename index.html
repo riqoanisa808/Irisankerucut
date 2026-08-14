@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Irisan Kerucut - Interactive Math Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CSS & JS for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-btn {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center p-3 sm:p-6 bg-slate-950 text-slate-100">
+
+    <!-- Game Header Bar -->
+    <header class="w-full max-w-4xl glass-card rounded-2xl p-4 mb-4 flex flex-wrap justify-between items-center gap-4 shadow-xl">
+        <div class="flex items-center space-x-3">
+            <div class="p-2.5 bg-indigo-600/30 border border-indigo-500/50 rounded-xl text-indigo-400">
+                <i class="fa-solid fa-[#fa-shapes] fa-shapes text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    GeoConic Master
+                </h1>
+                <p class="text-xs text-slate-400">Kuis Interactive Irisan Kerucut</p>
+            </div>
+        </div>
+
+        <!-- Dynamic Game Stats -->
+        <div class="flex items-center space-x-4 sm:space-x-6 text-sm font-semibold">
+            <div class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                <i class="fa-solid fa-trophy text-amber-400"></i>
+                <span id="score-display" class="text-amber-300">0</span>
+            </div>
+            <div class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                <i class="fa-solid fa-fire text-orange-500"></i>
+                <span id="streak-display" class="text-orange-400">0</span>
+            </div>
+            <div class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                <i class="fa-solid fa-layer-group text-cyan-400"></i>
+                <span id="progress-display" class="text-cyan-300">1/10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col justify-center items-center">
+        
+        <!-- START SCREEN -->
+        <div id="start-card" class="w-full glass-card rounded-3xl p-6 sm:p-10 text-center shadow-2xl space-y-6 my-auto">
+            <div class="inline-flex p-4 bg-indigo-500/10 rounded-full border border-indigo-500/30 text-indigo-400 mb-2">
+                <i class="fa-solid fa-compass-drafting text-5xl"></i>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Tantangan Irisan Kerucut</h2>
+            <p class="text-slate-300 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+                Uji pemahaman visual dan aljabar Anda! Anda akan disajikan bentuk grafik, bidang irisan 3D, serta persamaan matematika seputar <span class="text-indigo-400 font-semibold">Lingkaran, Elips, Parabola,</span> dan <span class="text-pink-400 font-semibold">Hiperbola</span>.
+            </p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto text-left py-2">
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/60 flex items-start space-x-3">
+                    <i class="fa-solid fa-eye text-cyan-400 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-200">Mode 1: Identifikasi Bentuk</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">Tebak nama kurva dari gambar grafik atau irisan kerucut 3D.</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700/60 flex items-start space-x-3">
+                    <i class="fa-solid fa-square-root-variable text-purple-400 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-200">Mode 2: Gambar ke Persamaan</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">Tentukan bentuk persamaan aljabar berdasarkan titik pusat & titik fokus grafik.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/25 transition duration-200 text-lg">
+                <i class="fa-solid fa-play mr-2"></i> Mulai Petualangan
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN (Hidden initially) -->
+        <div id="quiz-card" class="w-full glass-card rounded-3xl p-4 sm:p-6 shadow-2xl hidden space-y-6">
+            
+            <!-- Question Tag & Description -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <span id="question-type-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 w-fit">
+                    Tipe Soal: Identifikasi Gambar
+                </span>
+                <span id="question-prompt" class="text-sm sm:text-base font-semibold text-slate-200">
+                    Perhatikan gambar di bawah ini. Manakah opsi yang paling tepat?
+                </span>
+            </div>
+
+            <!-- Graphic Visualization Box (SVG Canvas Container) -->
+            <div class="w-full bg-slate-900/90 rounded-2xl border border-slate-800 p-3 sm:p-4 flex justify-center items-center relative overflow-hidden min-h-[260px]">
+                <div id="svg-container" class="w-full max-w-md h-64 sm:h-72 flex justify-center items-center">
+                    <!-- SVG graph dynamically injected here -->
+                </div>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Option Buttons Injected via JS -->
+            </div>
+
+            <!-- Explanation / Feedback Banner (Hidden initially) -->
+            <div id="feedback-card" class="hidden p-4 rounded-xl border transition-all duration-300 space-y-2">
+                <div class="flex items-center space-x-2 font-bold text-base" id="feedback-title">
+                    <!-- Dynamic Title -->
+                </div>
+                <div class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="feedback-explanation">
+                    <!-- Explanation content -->
+                </div>
+                <button onclick="nextQuestion()" class="mt-3 px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold rounded-lg border border-slate-600 flex items-center gap-2 transition ml-auto">
+                    <span>Soal Berikutnya</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN (Hidden initially) -->
+        <div id="result-card" class="w-full glass-card rounded-3xl p-6 sm:p-10 text-center shadow-2xl hidden space-y-6 my-auto">
+            <div class="inline-flex p-5 bg-amber-500/10 rounded-full border border-amber-500/30 text-amber-400 mb-2">
+                <i class="fa-solid fa-award text-6xl"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white">Selesai! Tinjauan Hasil</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">
+                Luar biasa! Anda telah menyelesaikan seluruh tantangan mengenai Irisan Kerucut.
+            </p>
+
+            <!-- Score Cards -->
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Skor Akhir</p>
+                    <p id="final-score" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</p>
+                </div>
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Akurasi</p>
+                    <p id="final-accuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0%</p>
+                </div>
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Max Streak</p>
+                    <p id="final-streak" class="text-2xl sm:text-3xl font-extrabold text-orange-400 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Predikat / Badge -->
+            <div id="badge-container" class="py-2">
+                <span id="rank-badge" class="px-4 py-2 rounded-full text-sm font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    Master Irisan Kerucut
+                </span>
+            </div>
+
+            <button onclick="restartGame()" class="px-8 py-3.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg transition text-base inline-flex items-center space-x-2">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>Coba Lagi</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl text-center py-4 text-xs text-slate-500 mt-4">
+        &copy; 2026 Interactive Math Learning Module &bull; Irisan Kerucut (Conic Sections)
+    </footer>
+
+    <script>
+        // --- QUESTION BANK DATA ---
+        // Combination of Type 1 (Name Identification) & Type 2 (Graph to Equation)
+        const questions = [
+            // --- TIPE 1: IDENTIFIKASI NAMA DARI GAMBAR ---
+            {
+                type: 'identifikasi',
+                badge: 'Tipe 1: Identifikasi Bentuk',
+                prompt: 'Berdasarkan kurva grafik di bawah ini, apakah nama bentuk irisan kerucut tersebut?',
+                graphType: 'ellipse_simple',
+                options: ['Lingkaran', 'Elips', 'Hiperbola', 'Parabola'],
+                correct: 1, // Elips
+                explanation: 'Gambar menunjukkan kurva tertutup oval simetris dengan dua sumbu simetri (panjang dan pendek), yang merupakan ciri khas **Elips**.'
+            },
+            {
+                type: 'identifikasi',
+                badge: 'Tipe 1: Identifikasi Bentuk',
+                prompt: 'Identifikasi nama kurva geometris yang terbuka dan simetris di bawah ini!',
+                graphType: 'parabola_simple',
+                options: ['Parabola', 'Hiperbola', 'Elips', 'Lingkaran'],
+                correct: 0, // Parabola
+                explanation: 'Gambar di atas adalah **Parabola**, yaitu himpunan titik yang berjarak sama terhadap titik fokus dan garis direktriks. Kurvanya hanya memiliki 1 cabang terbuka.'
+            },
+            {
+                type: 'identifikasi',
+                badge: 'Tipe 1: Identifikasi Irisan 3D',
+                prompt: 'Perhatikan pemotongan ganda kerucut oleh bidang datar ini. Hasil irisan tersebut berbentuk...?',
+                graphType: 'cone_hyperbola',
+                options: ['Lingkaran', 'Parabola', 'Elips', 'Hiperbola'],
+                correct: 3, // Hiperbola
+                explanation: 'Jika bidang datar memotong kedua bagian kerucut secara vertikal/sejajar sumbu kerucut, irisan yang terbentuk menghasilkan dua cabang kurva terpisah yaitu **Hiperbola**.'
+            },
+            {
+                type: 'identifikasi',
+                badge: 'Tipe 1: Identifikasi Bentuk',
+                prompt: 'Amati kurva simetris dengan dua cabang terpisah membelakangi satu sama lain di bawah ini:',
+                graphType: 'hyperbola_simple',
+                options: ['Parabola', 'Hiperbola', 'Elips', 'Lingkaran'],
+                correct: 1, // Hiperbola
+                explanation: 'Dua buah kurva terbuka berhadapan/membelakangi yang dibatasi oleh garis asimtot dinamakan **Hiperbola**.'
+            },
+            {
+                type: 'identifikasi',
+                badge: 'Tipe 1: Identifikasi Irisan 3D',
+                prompt: 'Jika bidang memotong kerucut tegak lurus terhadap sumbu utamanya, kurva irisan yang terbentuk adalah...?',
+                graphType: 'cone_circle',
+                options: ['Lingkaran', 'Elips', 'Parabola', 'Hiperbola'],
+                correct: 0, // Lingkaran
+                explanation: 'Potongan datar sejajar alas (tegak lurus sumbu kerucut) membentuk bangun melingkar sempurna berjarak sama ke pusat, yaitu **Lingkaran**.'
+            },
+
+            // --- TIPE 2: GAMBAR KE PERSAMAAN MATH ---
+            {
+                type: 'persamaan',
+                badge: 'Tipe 2: Gambar ke Persamaan',
+                prompt: 'Tentukan persamaan yang sesuai dengan grafik lingkaran berpusat di (0,0) di bawah ini!',
+                graphType: 'circle_eq1', // Radius r = 4
+                options: [
+                    'x^2 + y^2 = 8',
+                    'x^2 + y^2 = 16',
+                    'x^2 - y^2 = 16',
+                    '(x-4)^2 + (y-4)^2 = 16'
+                ],
+                correct: 1, // x^2 + y^2 = 16
+                explanation: 'Lingkaran berpusat di \\((0,0)\\) dengan jari-jari \\(r = 4\\). Persamaan umumnya adalah \\(x^2 + y^2 = r^2 \\rightarrow x^2 + y^2 = 4^2 = 16\\).'
+            },
+            {
+                type: 'persamaan',
+                badge: 'Tipe 2: Gambar ke Persamaan',
+                prompt: 'Manakah persamaan elips yang tepat untuk grafik berpusat di (0,0) berikut ini?',
+                graphType: 'ellipse_eq1', // a = 5 (horizontal), b = 3 (vertical)
+                options: [
+                    '\\frac{x^2}{25} + \\frac{y^2}{9} = 1',
+                    '\\frac{x^2}{9} + \\frac{y^2}{25} = 1',
+                    '\\frac{x^2}{25} - \\frac{y^2}{9} = 1',
+                    '\\frac{x^2}{5} + \\frac{y^2}{3} = 1'
+                ],
+                correct: 0, // x^2/25 + y^2/9 = 1
+                explanation: 'Elips horizontal berpusat di \\((0,0)\\) dengan puncak sumbu mayor di \\(x = \\pm 5\\) (sehingga \\(a^2=25\\)) dan puncak sumbu minor di \\(y = \\pm 3\\) (sehingga \\(b^2=9\\)). Persamaannya: \\(\\frac{x^2}{25} + \\frac{y^2}{9} = 1\\).'
+            },
+            {
+                type: 'persamaan',
+                badge: 'Tipe 2: Gambar ke Persamaan',
+                prompt: 'Tentukan persamaan parabola yang terbuka ke atas dengan titik puncak (0,0) dan fokus (0,2)!',
+                graphType: 'parabola_eq1', // y = (1/8)x^2  => x^2 = 8y
+                options: [
+                    'y^2 = 8x',
+                    'x^2 = 4y',
+                    'x^2 = 8y',
+                    'y^2 = -8x'
+                ],
+                correct: 2, // x^2 = 8y
+                explanation: 'Parabola terbuka ke atas dengan puncak \\((0,0)\\) memiliki bentuk \\(x^2 = 4py\\). Karena fokus di \\((0,2)\\), maka nilai \\(p = 2\\). Sehingga persamaannya: \\(x^2 = 4(2)y = 8y\\).'
+            },
+            {
+                type: 'persamaan',
+                badge: 'Tipe 2: Gambar ke Persamaan',
+                prompt: 'Pilihlah persamaan yang sesuai untuk grafik hiperbola horizontal berikut ini!',
+                graphType: 'hyperbola_eq1', // a = 3, b = 2 => x^2/9 - y^2/4 = 1
+                options: [
+                    '\\frac{x^2}{9} - \\frac{y^2}{4} = 1',
+                    '\\frac{y^2}{9} - \\frac{x^2}{4} = 1',
+                    '\\frac{x^2}{9} + \\frac{y^2}{4} = 1',
+                    '\\frac{x^2}{3} - \\frac{y^2}{2} = 1'
+                ],
+                correct: 0, // x^2/9 - y^2/4 = 1
+                explanation: 'Hiperbola terbuka ke kiri-kanan (horizontal) dengan puncak di \\((\\pm 3, 0)\\) (nilai \\(a=3 \\rightarrow a^2=9\\)). Bentuk umumnya: \\(\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\rightarrow \\frac{x^2}{9} - \\frac{y^2}{4} = 1\\).'
+            },
+            {
+                type: 'persamaan',
+                badge: 'Tipe 2: Gambar ke Persamaan',
+                prompt: 'Tentukan persamaan lingkaran dengan pusat berpindah P(2, -1) dan jari-jari r = 3 berikut!',
+                graphType: 'circle_eq2', // Center (2, -1), r = 3
+                options: [
+                    '(x+2)^2 + (y-1)^2 = 9',
+                    '(x-2)^2 + (y+1)^2 = 9',
+                    '(x-2)^2 + (y-1)^2 = 3',
+                    'x^2 + y^2 - 4x + 2y = 9'
+                ],
+                correct: 1, // (x-2)^2 + (y+1)^2 = 9
+                explanation: 'Persamaan lingkaran berpusat di \\((h,k) = (2,-1)\\) dan \\(r=3\\) adalah \\((x-h)^2 + (y-k)^2 = r^2 \\rightarrow (x-2)^2 + (y+1)^2 = 9\\).'
+            }
+        ];
+
+        // --- GAME STATE VARIABLES ---
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let answered = false;
+
+        function renderMath(element) {
+            if (window.renderMathInElement) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            } else if (window.katex) {
+                let html = element.innerHTML;
+                html = html.replace(/\\\((.*?)\\\)/g, (match, math) => {
+                    try { return katex.renderToString(math, { displayMode: false }); } catch(e) { return match; }
+                });
+                html = html.replace(/\\\[(.*?)\\\]/g, (match, math) => {
+                    try { return katex.renderToString(math, { displayMode: true }); } catch(e) { return match; }
+                });
+                element.innerHTML = html;
+            }
+        }
+
+        // --- SVG GRAPHICS ENGINE ---
+        function renderGraphSVG(type) {
+            const width = 360;
+            const height = 260;
+            const cx = width / 2;
+            const cy = height / 2;
+            const scale = 22; // 1 unit = 22px
+
+            let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-full text-slate-100 font-mono text-[10px] select-none">`;
+
+            // Helper Grid Drawing
+            function drawGrid(step = 1) {
+                let gridSvg = `<g stroke="#334155" stroke-width="0.5" opacity="0.6">`;
+                for (let x = 0; x <= width; x += scale * step) {
+                    gridSvg += `<line x1="${x}" y1="0" x2="${x}" y2="${height}" />`;
+                }
+                for (let y = 0; y <= height; y += scale * step) {
+                    gridSvg += `<line x1="0" y1="${y}" x2="${width}" y2="${y}" />`;
+                }
+                gridSvg += `</g>`;
+
+                // Axes X & Y
+                gridSvg += `<g stroke="#94a3b8" stroke-width="1.5">
+                    <line x1="0" y1="${cy}" x2="${width}" y2="${cy}" marker-end="url(#arrow)"/>
+                    <line x1="${cx}" y1="${height}" x2="${cx}" y2="0" marker-end="url(#arrow)"/>
+                </g>`;
+
+                // Axis Labels
+                gridSvg += `<text x="${width - 15}" y="${cy - 8}" fill="#94a3b8" font-weight="bold">X</text>`;
+                gridSvg += `<text x="${cx + 8}" y="15" fill="#94a3b8" font-weight="bold">Y</text>`;
+                gridSvg += `<circle cx="${cx}" cy="${cy}" r="2" fill="#64748b"/>`;
+                return gridSvg;
+            }
+
+            switch(type) {
+                case 'ellipse_simple':
+                    svg += drawGrid();
+                    svg += `<ellipse cx="${cx}" cy="${cy}" rx="${4*scale}" ry="${2.5*scale}" fill="rgba(129, 140, 248, 0.15)" stroke="#818cf8" stroke-width="3"/>`;
+                    // Foci
+                    svg += `<circle cx="${cx - 3.1*scale}" cy="${cy}" r="3" fill="#f43f5e"/><text x="${cx - 3.1*scale - 5}" y="${cy + 15}" fill="#f43f5e">F1</text>`;
+                    svg += `<circle cx="${cx + 3.1*scale}" cy="${cy}" r="3" fill="#f43f5e"/><text x="${cx + 3.1*scale - 5}" y="${cy + 15}" fill="#f43f5e">F2</text>`;
+                    break;
+
+                case 'parabola_simple':
+                    svg += drawGrid();
+                    // Parabola y = 0.15 x^2
+                    let pathP = `M ${cx - 5*scale} ${cy - 3.75*scale}`;
+                    for(let x = -5; x <= 5; x += 0.2) {
+                        let px = cx + x * scale;
+                        let py = cy - (0.15 * x * x) * scale;
+                        pathP += ` L ${px} ${py}`;
+                    }
+                    svg += `<path d="${pathP}" fill="none" stroke="#38bdf8" stroke-width="3" />`;
+                    // Focus Point
+                    svg += `<circle cx="${cx}" cy="${cy - 1.6*scale}" r="3.5" fill="#f59e0b"/>`;
+                    svg += `<text x="${cx + 8}" y="${cy - 1.6*scale + 4}" fill="#f59e0b" font-weight="bold">Fokus</text>`;
+                    break;
+
+                case 'hyperbola_simple':
+                    svg += drawGrid();
+                    // Left branch
+                    let pathH1 = `M ${cx - 5*scale} ${cy - 4*scale}`;
+                    for(let y = -4; y <= 4; y += 0.2) {
+                        let x = -Math.sqrt(4 + (y*y)*0.8);
+                        pathH1 += ` L ${cx + x*scale} ${cy - y*scale}`;
+                    }
+                    // Right branch
+                    let pathH2 = `M ${cx + 5*scale} ${cy - 4*scale}`;
+                    for(let y = -4; y <= 4; y += 0.2) {
+                        let x = Math.sqrt(4 + (y*y)*0.8);
+                        pathH2 += ` L ${cx + x*scale} ${cy - y*scale}`;
+                    }
+                    svg += `<path d="${pathH1}" fill="none" stroke="#ec4899" stroke-width="3" />`;
+                    svg += `<path d="${pathH2}" fill="none" stroke="#ec4899" stroke-width="3" />`;
+                    // Asymptotes lines (dashed)
+                    svg += `<line x1="${cx - 5*scale}" y1="${cy + 4.5*scale}" x2="${cx + 5*scale}" y2="${cy - 4.5*scale}" stroke="#64748b" stroke-dasharray="4" opacity="0.7"/>`;
+                    svg += `<line x1="${cx - 5*scale}" y1="${cy - 4.5*scale}" x2="${cx + 5*scale}" y2="${cy + 4.5*scale}" stroke="#64748b" stroke-dasharray="4" opacity="0.7"/>`;
+                    break;
+
+                case 'cone_hyperbola':
+                    // 3D Double Cone Sliced vertically (Hyperbola)
+                    svg += `
+                        <g transform="translate(${cx - 80}, 20)">
+                            <!-- Top Cone -->
+                            <polygon points="80,10 10,90 150,90" fill="rgba(99, 102, 241, 0.2)" stroke="#818cf8" stroke-width="1.5"/>
+                            <ellipse cx="80" cy="90" rx="70" ry="15" fill="rgba(99, 102, 241, 0.3)" stroke="#818cf8"/>
+                            <!-- Bottom Cone -->
+                            <polygon points="80,170 10,90 150,90" fill="rgba(99, 102, 241, 0.2)" stroke="#818cf8" stroke-width="1.5"/>
+                            <ellipse cx="80" cy="170" rx="70" ry="15" fill="rgba(99, 102, 241, 0.3)" stroke="#818cf8"/>
+                            
+                            <!-- Cutting Plane (Vertical) -->
+                            <polygon points="110,0 110,180 135,190 135,10" fill="rgba(244, 63, 94, 0.3)" stroke="#f43f5e" stroke-width="2"/>
+                            
+                            <!-- Hyperbola Cut Curves -->
+                            <path d="M 110,50 Q 118,90 110,80" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                            <path d="M 110,100 Q 118,90 110,130" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                        </g>`;
+                    break;
+
+                case 'cone_circle':
+                    // 3D Cone Sliced horizontally (Circle)
+                    svg += `
+                        <g transform="translate(${cx - 80}, 25)">
+                            <!-- Cone Body -->
+                            <polygon points="80,10 15,170 145,170" fill="rgba(99, 102, 241, 0.2)" stroke="#818cf8" stroke-width="1.5"/>
+                            <ellipse cx="80" cy="170" rx="65" ry="18" fill="rgba(99, 102, 241, 0.3)" stroke="#818cf8"/>
+                            
+                            <!-- Horizontal Cutting Plane -->
+                            <polygon points="10,80 150,80 170,100 30,100" fill="rgba(56, 189, 248, 0.3)" stroke="#38bdf8" stroke-width="2"/>
+                            
+                            <!-- Circular Cut Line -->
+                            <ellipse cx="80" cy="90" rx="35" ry="10" fill="rgba(251, 191, 36, 0.4)" stroke="#fbbf24" stroke-width="3"/>
+                        </g>`;
+                    break;
+
+                case 'circle_eq1': // r = 4 (Radius = 4 units = 4*scale)
+                    svg += drawGrid();
+                    svg += `<circle cx="${cx}" cy="${cy}" r="${4*scale}" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="2.5"/>`;
+                    // Mark Center & Radius Point
+                    svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="#38bdf8"/>`;
+                    svg += `<line x1="${cx}" y1="${cy}" x2="${cx + 4*scale}" y2="${cy}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3"/>`;
+                    svg += `<circle cx="${cx + 4*scale}" cy="${cy}" r="3" fill="#fbbf24"/>`;
+                    svg += `<text x="${cx + 2*scale}" y="${cy - 6}" fill="#fbbf24" font-weight="bold">r = 4</text>`;
+                    svg += `<text x="${cx - 12}" y="${cy + 15}" fill="#cbd5e1">(0,0)</text>`;
+                    break;
+
+                case 'ellipse_eq1': // a = 5, b = 3
+                    svg += drawGrid();
+                    svg += `<ellipse cx="${cx}" cy="${cy}" rx="${5*scale}" ry="${3*scale}" fill="rgba(168, 85, 247, 0.15)" stroke="#a855f7" stroke-width="2.5"/>`;
+                    // Vertices labels
+                    svg += `<circle cx="${cx + 5*scale}" cy="${cy}" r="3" fill="#a855f7"/>`;
+                    svg += `<text x="${cx + 5*scale - 8}" y="${cy + 16}" fill="#a855f7" font-weight="bold">(5,0)</text>`;
+                    svg += `<circle cx="${cx - 5*scale}" cy="${cy}" r="3" fill="#a855f7"/>`;
+                    svg += `<text x="${cx - 5*scale - 12}" y="${cy + 16}" fill="#a855f7" font-weight="bold">(-5,0)</text>`;
+                    svg += `<circle cx="${cx}" cy="${cy - 3*scale}" r="3" fill="#a855f7"/>`;
+                    svg += `<text x="${cx + 6}" y="${cy - 3*scale + 4}" fill="#a855f7" font-weight="bold">(0,3)</text>`;
+                    break;
+
+                case 'parabola_eq1': // x^2 = 8y => p=2, Focus (0,2)
+                    svg += drawGrid();
+                    let pathP1 = `M ${cx - 5.5*scale} ${cy - ((5.5*5.5)/8)*scale}`;
+                    for(let x = -5.5; x <= 5.5; x += 0.2) {
+                        let px = cx + x * scale;
+                        let py = cy - ((x * x) / 8) * scale;
+                        pathP1 += ` L ${px} ${py}`;
+                    }
+                    svg += `<path d="${pathP1}" fill="none" stroke="#22c55e" stroke-width="2.5" />`;
+                    // Vertex (0,0) & Focus (0,2)
+                    svg += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#ffffff"/>`;
+                    svg += `<text x="${cx - 20}" y="${cy + 14}" fill="#ffffff" font-weight="bold">(0,0)</text>`;
+                    svg += `<circle cx="${cx}" cy="${cy - 2*scale}" r="3.5" fill="#f59e0b"/>`;
+                    svg += `<text x="${cx + 8}" y="${cy - 2*scale + 4}" fill="#f59e0b" font-weight="bold">F(0,2)</text>`;
+                    break;
+
+                case 'hyperbola_eq1': // x^2/9 - y^2/4 = 1 => a = 3, b = 2
+                    svg += drawGrid();
+                    // Left branch
+                    let pathH3 = `M ${cx - 5.5*scale} ${cy - (2 * Math.sqrt((30.25/9) - 1))*scale}`;
+                    for(let x = -3; x >= -5.5; x -= 0.1) {
+                        let yVal = 2 * Math.sqrt((x*x)/9 - 1);
+                        pathH3 += ` L ${cx + x*scale} ${cy - yVal*scale}`;
+                    }
+                    let pathH3_bottom = `M ${cx - 3*scale} ${cy}`;
+                    for(let x = -3; x >= -5.5; x -= 0.1) {
+                        let yVal = -2 * Math.sqrt((x*x)/9 - 1);
+                        pathH3_bottom += ` L ${cx + x*scale} ${cy - yVal*scale}`;
+                    }
+                    // Right branch
+                    let pathH4 = `M ${cx + 3*scale} ${cy}`;
+                    for(let x = 3; x <= 5.5; x += 0.1) {
+                        let yVal = 2 * Math.sqrt((x*x)/9 - 1);
+                        pathH4 += ` L ${cx + x*scale} ${cy - yVal*scale}`;
+                    }
+                    let pathH4_bottom = `M ${cx + 3*scale} ${cy}`;
+                    for(let x = 3; x <= 5.5; x += 0.1) {
+                        let yVal = -2 * Math.sqrt((x*x)/9 - 1);
+                        pathH4_bottom += ` L ${cx + x*scale} ${cy - yVal*scale}`;
+                    }
+                    
+                    svg += `<path d="${pathH3} ${pathH3_bottom}" fill="none" stroke="#ec4899" stroke-width="2.5" />`;
+                    svg += `<path d="${pathH4} ${pathH4_bottom}" fill="none" stroke="#ec4899" stroke-width="2.5" />`;
+                    // Vertices (-3,0) & (3,0)
+                    svg += `<circle cx="${cx - 3*scale}" cy="${cy}" r="3.5" fill="#fbbf24"/>`;
+                    svg += `<text x="${cx - 3*scale - 12}" y="${cy - 8}" fill="#fbbf24" font-weight="bold">(-3,0)</text>`;
+                    svg += `<circle cx="${cx + 3*scale}" cy="${cy}" r="3.5" fill="#fbbf24"/>`;
+                    svg += `<text x="${cx + 3*scale - 4}" y="${cy - 8}" fill="#fbbf24" font-weight="bold">(3,0)</text>`;
+                    break;
+
+                case 'circle_eq2': // Center (2, -1), r = 3
+                    svg += drawGrid();
+                    let centerPx = cx + 2 * scale;
+                    let centerPy = cy - (-1) * scale; // Y inverted in SVG
+                    svg += `<circle cx="${centerPx}" cy="${centerPy}" r="${3*scale}" fill="rgba(14, 165, 233, 0.15)" stroke="#0ea5e9" stroke-width="2.5"/>`;
+                    // Center Point
+                    svg += `<circle cx="${centerPx}" cy="${centerPy}" r="3.5" fill="#f43f5e"/>`;
+                    svg += `<text x="${centerPx + 6}" y="${centerPy + 12}" fill="#f43f5e" font-weight="bold">P(2, -1)</text>`;
+                    // Radius Line
+                    svg += `<line x1="${centerPx}" y1="${centerPy}" x2="${centerPx + 3*scale}" y2="${centerPy}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3"/>`;
+                    svg += `<text x="${centerPx + 1.2*scale}" y="${centerPy - 6}" fill="#fbbf24" font-weight="bold">r=3</text>`;
+                    break;
+            }
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        // --- GAME CONTROLLER LOGIC ---
+
+        function startGame() {
+            document.getElementById('start-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            updateHeaderStats();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentIndex];
+
+            // Hide Feedback
+            const feedbackCard = document.getElementById('feedback-card');
+            feedbackCard.classList.add('hidden');
+
+            // Set Header Badge & Prompt
+            document.getElementById('question-type-badge').textContent = q.badge;
+            document.getElementById('question-prompt').textContent = q.prompt;
+
+            // Render SVG Graph
+            const svgContainer = document.getElementById('svg-container');
+            svgContainer.innerHTML = renderGraphSVG(q.graphType);
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-3.5 bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700 rounded-xl font-medium text-slate-200 text-left flex items-center justify-between text-sm sm:text-base';
+                
+                // Formatted Label (A, B, C, D)
+                const label = String.fromCharCode(65 + idx); // A, B, C, D
+                
+                btn.onclick = () => checkAnswer(idx, btn);
+
+                // Option Content Container (Supports Math Formula via KaTeX)
+                const contentSpan = document.createElement('span');
+                contentSpan.id = `option-text-${idx}`;
+                contentSpan.innerHTML = `<span class="font-bold text-indigo-400 mr-2">${label}.</span> `;
+
+                btn.appendChild(contentSpan);
+                optionsContainer.appendChild(btn);
+
+                // Render Math inside option if applicable
+                if (q.type === 'persamaan' || optText.includes('\\') || optText.includes('^')) {
+                    try {
+                        const mathSpan = document.createElement('span');
+                        katex.render(optText, mathSpan, { throwOnError: false });
+                        contentSpan.appendChild(mathSpan);
+                    } catch(e) {
+                        contentSpan.innerHTML += optText;
+                    }
+                } else {
+                    contentSpan.innerHTML += optText;
+                }
+            });
+
+            updateHeaderStats();
+        }
+
+        function checkAnswer(selectedIdx, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentIndex];
+            const allBtns = document.getElementById('options-container').children;
+            const feedbackCard = document.getElementById('feedback-card');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            // Disable all buttons
+            for (let b of allBtns) {
+                b.classList.add('cursor-not-allowed', 'opacity-70');
+            }
+
+            if (selectedIdx === q.correct) {
+                // Correct Answer
+                score += 100 + (streak * 10);
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+
+                btnElement.classList.remove('bg-slate-800/90', 'border-slate-700');
+                btnElement.classList.add('bg-emerald-950/80', 'border-emerald-500', 'text-emerald-200', 'ring-2', 'ring-emerald-500/50');
+                
+                feedbackCard.className = "p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/40 text-emerald-100 block space-y-2";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i> <span>Jawaban Tepat! (+${100 + ((streak-1)*10)} Poin)</span>`;
+            } else {
+                // Wrong Answer
+                streak = 0;
+
+                btnElement.classList.remove('bg-slate-800/90', 'border-slate-700');
+                btnElement.classList.add('bg-rose-950/80', 'border-rose-500', 'text-rose-200', 'ring-2', 'ring-rose-500/50');
+                
+                // Highlight correct button
+                const correctBtn = allBtns[q.correct];
+                correctBtn.classList.remove('bg-slate-800/90', 'border-slate-700');
+                correctBtn.classList.add('bg-emerald-950/60', 'border-emerald-500/60', 'text-emerald-300');
+
+                feedbackCard.className = "p-4 rounded-xl border border-rose-500/40 bg-rose-950/40 text-rose-100 block space-y-2";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 text-xl"></i> <span>Kurang Tepat!</span>`;
+            }
+
+            // Render explanation text & formulas
+            feedbackExplanation.innerHTML = q.explanation;
+            
+            renderMath(feedbackExplanation);
+
+            updateHeaderStats();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('streak-display').textContent = streak;
+            document.getElementById('progress-display').textContent = `${Math.min(currentIndex + 1, questions.length)}/${questions.length}`;
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+
+            const accuracy = Math.round((score / (questions.length * 100)) * 100);
+            
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('final-streak').textContent = maxStreak;
+
+            // Assign Title / Rank Badge
+            const rankBadge = document.getElementById('rank-badge');
+            if (accuracy >= 90) {
+                rankBadge.textContent = "🏆 Master Irisan Kerucut (Sempurna!)";
+                rankBadge.className = "px-4 py-2 rounded-full text-sm font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+            } else if (accuracy >= 70) {
+                rankBadge.textContent = "🌟 Geometer Ahli";
+                rankBadge.className = "px-4 py-2 rounded-full text-sm font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40";
+            } else {
+                rankBadge.textContent = "📚 Pemula Irisan Kerucut";
+                rankBadge.className = "px-4 py-2 rounded-full text-sm font-bold bg-slate-700 text-slate-300 border border-slate-600";
+            }
+        }
+
+        function restartGame() {
+            document.getElementById('result-card').classList.add('hidden');
+            startGame();
+        }
+    </script>
+</body>
+</html>
